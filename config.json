@@ -1,0 +1,34 @@
+{
+  "readOn": "2026-12-12",
+  "note": "The supplied production brief and starter configuration provide these dated USD estimates. Confirm model access and current rates before spending. Flow credits are separate.",
+  "apiBase": "https://generativelanguage.googleapis.com/v1beta",
+  "apiRevision": "2026-05-20",
+  "text": { "model": "gemini-4-hydrogen", "approxPerScript": 0.02 },
+  "image": {
+    "default": { "model": "gemini-3.1-flash-image", "size": "1K" },
+    "sizeLabels": { "0.5K": "Low (0.5K)", "1K": "Medium (1K)", "2K": "High (2K)", "4K": "Max (4K)" },
+    "models": [
+      { "id": "gemini-3.1-flash-image", "name": "Nano Banana 2", "sizes": { "0.5K": 0.045, "1K": 0.067, "2K": 0.101, "4K": 0.151 } },
+      { "id": "gemini-3.1-flash-lite-image", "name": "Nano Banana 2 Lite", "sizes": { "1K": 0.034 }, "warning": "Not built for several reference images, so faces may drift between shots." },
+      { "id": "gemini-nano-banana-3", "name": "Nano Banana 3", "sizes": { "1K": 0.034, "2K": 0.050, "4K": 0.113 } },
+      { "id": "gemini-3-pro-image", "name": "Nano Banana Pro", "sizes": { "2K": null, "4K": null } }
+    ]
+  },
+  "video": {
+    "default": { "model": "gemini-omni-1.2-flash", "resolution": "4k" },
+    "maxShotSeconds": 8,
+    "minClipSeconds": 3,
+    "maxClipSeconds": 15,
+    "resolutionLabels": { "360p": "360p draft", "720p": "720p", "1080p": "1080p (upscaled)", "4k": "4K, highest tier (upscaled)" },
+    "models": [
+      { "id": "gemini-omni-1.2-flash", "name": "Gemini Omni 1.2 Flash", "perSecond": { "360p": 0.023, "720p": 0.07, "1080p": 0.104, "4k": 0.209 } }
+    ]
+  },
+  "tts": {
+    "model": "gemini-3.8-flash-tts",
+    "perMillionTokens": 9,
+    "perMillionTokensFrom2027": 18,
+    "tokensPerSecond": 25,
+    "voices": ["Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr", "Enceladus", "Sulafat"]
+  }
+}

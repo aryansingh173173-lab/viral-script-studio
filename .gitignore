@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+projects/
+.vercel/
+node_modules/
+*.log
+Viral-Script-Studio.html

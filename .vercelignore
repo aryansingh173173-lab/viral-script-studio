@@ -1,0 +1,8 @@
+projects/
+.env*
+*.log
+Viral-Script-Studio.html
+*.bat
+*.pdf
+server.js
+test-server.cjs

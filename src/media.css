@@ -1,0 +1,162 @@
+/* Dedicated, responsive vertical preview player. */
+dialog.vp-overlay {
+  --vp-hot:#ff7142;
+  --vp-pad:clamp(14px, 2.5vw, 40px);
+  position:fixed;
+  inset:0;
+  width:100vw;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  padding:max(15px,env(safe-area-inset-top)) var(--vp-pad) max(18px,env(safe-area-inset-bottom));
+  margin:0;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  background:radial-gradient(ellipse at center,#282c2b,#151716 68%);
+  color:#faf8ef;
+  font:14px/1.4 Inter,"Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+  isolation:isolate;
+  box-shadow:none;
+  box-sizing:border-box;
+  text-align:left;
+}
+dialog.vp-overlay[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2vh,25px)}
+dialog.vp-overlay::backdrop {background:#131514}
+.vp-overlay * {box-sizing:border-box}
+.vp-overlay .vp-top,
+.vp-overlay .vp-details,
+.vp-overlay .vp-controls {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vp-top>div {min-width:0}
+.vp-overlay .vp-kicker {
+  font-weight:650;
+  font-size:11px;
+  color:#ff9f79;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.vp-overlay h2 {
+  margin:2px 0 0;
+  color:#faf8ef;
+  font:normal clamp(21px,2vw,30px)/1.2 Georgia,serif;
+  letter-spacing:-.028em;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden
+}
+.vp-overlay button.vp-control{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:50%;
+  box-shadow:none;
+  font:600 14px/1 "Segoe UI",Arial,sans-serif;
+  background:transparent;
+  color:#faf8ef;
+  cursor:pointer;
+  gap:6px;
+}
+.vp-overlay .vp-control svg {color:inherit;display:block}
+.vp-overlay button.vp-control:disabled {opacity:.32;cursor:default}
+.vp-overlay button.vp-control:hover:not(:disabled) {background:#ffffff1a;color:#fff}
+.vp-overlay button.vp-control[data-vp=stop] {width:auto;flex-shrink:0;border-color:#f8f6eb4a;border-radius:10px;padding-inline:15px}
+.vp-overlay button.vp-control[data-vp=toggle] {width:48px;height:48px;background:#faf7ed;color:#121413}
+.vp-overlay button.vp-control[data-vp=toggle]:hover {background:var(--vp-hot);color:#121413}
+.vp-overlay button.vp-control[aria-pressed=true] {color:#ff956d}
+.vp-overlay :focus-visible {outline:2px solid var(--vp-hot);outline-offset:3px}
+.vp-overlay .vp-stage {display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;container-type:size}
+.vp-overlay .vp-frame {
+  width:min(100%, calc((100vh - 232px)*.5625));
+  width:min(100cqw, 56.25cqh);
+  aspect-ratio:9/16;
+  overflow:hidden;
+  position:relative;
+  isolation:isolate;
+  container-type:inline-size;
+  background:#080909;
+  border-radius:15px;
+  box-shadow:0 12px 70px #0007,0 0 0 1px #ffffff21;
+  cursor:pointer;
+}
+.vp-overlay .vp-frame:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0008,transparent 30%,transparent 70%,#0009);z-index:-1}
+.vp-overlay .vp-visual {position:absolute;inset:0;display:grid;place-items:center;z-index:-2;color:#c9cbc7;background:#080909;overflow:hidden}
+.vp-overlay .vp-visual :is(video,img) {width:100%;height:100%;object-fit:cover;max-width:none;max-height:none;display:block;position:absolute;inset:0;border-radius:0}
+.vp-overlay .vp-visual video {object-fit:contain}
+.vp-overlay .vp-title,.vp-overlay .vp-sub {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:90%;
+  text-align:center;
+  color:#fff;
+  text-shadow:0 2px 8px #000a;
+  pointer-events:none;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.vp-overlay .vp-title {
+  top:8%;
+  font-size:24px;
+  font-size:7.2cqw;
+  font-weight:750;
+  letter-spacing:-.034em;
+  line-height:1.18;
+}
+.vp-overlay .vp-sub {
+  bottom:9%;
+  font-size:16px;
+  font-size:4.75cqw;
+  font-weight:560;
+  line-height:1.34;
+  padding:.4em .65em;
+  border-radius:.4em;
+  background:#080909ad;
+}
+.vp-overlay .vp-sub:empty {display:none}
+.vp-overlay .vp-player {width:min(580px,100%);margin:0 auto;min-width:0}
+.vp-overlay .vp-details {font-size:13px;font-variant-numeric:tabular-nums;line-height:1.28}
+.vp-overlay .vp-shot {font-weight:600;white-space:nowrap}
+.vp-overlay .vp-feedback {text-align:center;color:#dbd9d0;font-size:12px}
+.vp-overlay .vp-clock {color:#b6b8b2;white-space:nowrap}
+.vp-overlay .vp-now {color:#faf8ef}
+.vp-overlay .vp-track {position:relative;display:flex;align-items:center;height:27px}
+.vp-overlay .vp-track i {position:absolute;top:50%;transform:translateY(-50%);background:#131614;width:2px;height:5px;pointer-events:none}
+.vp-overlay .vp-track input {
+  appearance:none;
+  width:100%;
+  min-width:0;
+  margin:0;
+  border:none;
+  padding:0;
+  border-radius:0;
+  height:27px;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--vp-hot) var(--vp-progress,0%),#ffffff50 var(--vp-progress,0%)) center / 100% 4px no-repeat;
+}
+.vp-overlay .vp-track input::-webkit-slider-thumb {appearance:none;position:relative;z-index:1;width:12px;height:12px;background:var(--vp-hot);border:none;border-radius:50%}
+.vp-overlay .vp-track input::-moz-range-thumb {width:12px;height:12px;background:var(--vp-hot);border:none;border-radius:50%}
+.vp-overlay .vp-controls {justify-content:center;gap:clamp(10px,2vw,22px)}
+.vp-overlay .vp-controls>:first-child {margin-right:auto}
+.vp-overlay .vp-controls>:last-child {margin-left:auto}
+@media(max-width:520px){
+  dialog.vp-overlay[open]{gap:10px}
+  .vp-overlay .vp-details{font-size:12px;gap:8px}
+  .vp-overlay .vp-feedback{font-size:11px}
+  .vp-overlay .vp-controls{gap:7px}
+  .vp-overlay .vp-top button.vp-control[data-vp=stop]{padding-inline:11px;height:37px}
+}
+@media(max-height:550px) and (orientation:landscape) {
+  dialog.vp-overlay[open]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:16px}
+  .vp-overlay .vp-stage{grid-area:1/1/3/2}
+  .vp-overlay .vp-player{align-self:start}
+  .vp-overlay .vp-controls{gap:0}
+  .vp-overlay .vp-details{flex-wrap:wrap}
+  .vp-overlay .vp-feedback{order:3;width:100%}
+}
