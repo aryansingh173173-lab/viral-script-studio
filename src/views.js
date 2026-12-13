@@ -50,10 +50,10 @@ function costPanel(detail=false){
    <hr>${row('This film, if made here',sumPrice(c.total),'major')}
    <div class="bar"><span style="width:${c.total?100*c.base/c.total:0}%"></span></div>
    ${row(`<i class="swatch"></i>Base images · ${n}`,sumPrice(c.base))}
-   ${row(`<i class="swatch charcoal"></i>Video · ${secs}s`,sumPrice(c.video))}
+   ${row(`<i class="swatch charcoal"></i>Video · ${e(resolutionName(P.setup.vidRes))} · ${secs}s`,sumPrice(c.video))}
    ${row('Speech + text',sumPrice([c.speech,c.writing].every(Number.isFinite)?c.speech+c.writing:null))}
    <small>${c.planned?'Estimated API usage':'Assumes 2 characters and 2 locations'} · ${e(config.readOn)}. Flow credits are separate.</small>
-   ${detail?`<hr><h4>Rates used</h4>${row(e(imageSpec()?.name)+' · '+e(P.setup.imgSize),price(imgRate())+' / image')+row('Omni Flash · '+e(P.setup.vidRes),price(secRate())+' / sec')+row('Text · 2 calls',price(c.writing))+row('Speech · estimated',price(c.speech))}
+   ${detail?`<hr><h4>Rates used</h4>${row(e(imageSpec()?.name)+' · '+e(P.setup.imgSize),price(imgRate())+' / image')+row('Omni Flash · '+e(resolutionName(P.setup.vidRes)),price(secRate())+' / sec')+row('Text · 2 calls',price(c.writing))+row('Speech · estimated',price(c.speech))}
      <p>Speech uses 14.8 characters per second, 25 tokens per second and ${price(config.tts.perMillionTokens)} per million audio tokens. Until the script is ready, the estimate assumes nine spoken characters per second of film.</p>
      <p>Rates are estimates from the local configuration, excluding taxes and extra input charges. Spent so far adds logged API estimates. Check the provider’s invoice for final charges.</p>
      <hr><h4>Generation log</h4>${P.spend.map(x=>row(e(x.name)+' · '+e(x.model||x.kind),price(x.cost))).join('')||'<p>No paid calls in this film.</p>'}`:''}</section>`;
@@ -72,6 +72,19 @@ function filmStrip(){
   <div class="strip">${example.plan.shots.map((s,i)=>button('pick:'+i,`<img src="${i?ART[frameKey(s.n)]:ART.cover}" alt=""><b>${pad(s.n)}</b><small>8s</small>`,'thumb '+(activeShot===i?'current':''),'Sample shot '+pad(s.n)+' · '+s.action)).join('')}</div>
   <p class="smallhint">${icon('info',14)} The Last Chai · Pre-made AI stills with a sample script. No video credits used.</p></section>`;
 }
+const resolutionName=value=>value==='4k'?'4K':value;
+function videoResolution(){
+ const current=P.setup.vidRes,locked=!!P.ok.video;
+ const choices=Object.entries(videoSpec().perSecond).map(([value,rate])=>{
+   const active=current===value;
+   const label=config.video.resolutionLabels[value]||value;
+   return button('resolution:'+value,e(resolutionName(value)),active?'selected':'',
+     label+' · '+price(rate)+'/s',locked||!Number.isFinite(rate),'aria-pressed="'+active+'"');
+ }).join('');
+ const tier=current==='360p'?'Draft · ':['1080p','4k'].includes(current)?'Upscaled · ':'';
+ return `<div><div class="line"><h4>Omni Flash resolution</h4><small aria-live="polite">${tier}Est. ${e(price(secRate()))}/s</small></div>
+  <div role="group" aria-label="Omni Flash resolution" class="platforms">${choices}</div></div>`;
+}
 function ideaView(){
  const locked=!!P.script;
  return `<div class="idea-layout">
@@ -81,6 +94,7 @@ function ideaView(){
     <div><h4>Platform</h4><div class="platforms">${platforms.map((s,i)=>button('platform:'+i,platformIcon(i)+['Reels','Shorts','TikTok'][i],P.idea.platform===s?'selected':'',s,locked,`aria-pressed="${P.idea.platform===s}"`)).join('')}</div></div>
     <div class="two">${select('idea.lang','Language',languages,P.idea.lang,locked)+select('idea.tone','Tone', [['','Auto'],'Heartwarming','Cinematic','Funny','Dramatic','Suspenseful','Conversational','Inspirational','Educational','Playful'],P.idea.tone,locked)}</div>
     ${lookButton(locked)}
+    ${videoResolution()}
     <div class="cta">${locked?`<div class="line">${button('edit-idea',icon('edit',15)+'Edit idea','outline')+goButton('script','View script')}</div>`:isLive()?paid('script','Generate script',config.text.approxPerScript,'spark',!P.idea.text.trim()):button('script',icon('spark',19)+'Generate script','primary','',!P.idea.text.trim())}
     ${err('script')}<small>${locked?'Editing the idea reopens the script.':isLive()?'One text request. No images or video yet.':'Local sample draft · No AI call or credits used'}</small></div>
    </section>
@@ -110,6 +124,7 @@ function scriptView(){
  return `<div class="layout"><div class="stack">
    <section class="card story-head stack"><div class="line"><h2>Viral script</h2>${tag(P.scriptSource==='api'?'AI draft':'Local sample · no AI','peach')}</div>
      ${lookButton(lock,true)}
+     ${videoResolution()}
      ${input('script.title','Title',s.title,'Film title',lock)+area('script.hook','Opening hook · first 2–3 seconds',s.hook,2,'',lock)}
    </section>
    <section class="stack beats">${s.beats.map((b,i)=>`<article class="card beat">
@@ -132,8 +147,9 @@ function setupCard(){
     <div class="len" id="length-note">${lengthNote()}</div></div>
   <div class="two">${select('setup.imgModel','Image model',config.image.models.map(m=>[m.id,m.name]),set.imgModel,lock)+select('setup.imgSize','Image size',Object.keys(imageSpec().sizes).map(k=>[k,config.image.sizeLabels[k]||k]),set.imgSize,lock)}</div>
   ${imageSpec().warning?`<p class="notice">${e(imageSpec().warning)}</p>`:''}
-  <div class="two">${select('setup.vidModel','Video model',config.video.models.map(m=>[m.id,m.name]),set.vidModel,lock)+select('setup.vidRes','Resolution',Object.entries(config.video.resolutionLabels),set.vidRes,lock)}</div>
-  <p class="hint">Images ${e(price(imgRate()))} each &nbsp;·&nbsp; Video ${e(price(secRate()))} per second &nbsp;·&nbsp; Native sound</p>
+  ${select('setup.vidModel','Video model',config.video.models.map(m=>[m.id,m.name]),set.vidModel,lock)}
+  ${videoResolution()}
+  <p class="hint">Images ${e(price(imgRate()))} each &nbsp;·&nbsp; Native sound</p>
   ${lock?'':isLive()?paid('plan',P.plan?'Replan shots':'Generate shot list',config.text.approxPerScript,'spark',!validLength()):button('plan',icon('film',16)+(P.plan?'Replan shots':'Create shot list'),'primary','',!validLength())}
   ${err('plan')}</section>`;
 }

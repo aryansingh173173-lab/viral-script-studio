@@ -258,5 +258,5 @@ async function generateAsset(k){
    body={...body,prompt:promptFor(k),aspect:'9:16',...(kind==='image'?{model:setup.imgModel,size:setup.imgSize,refs}:{model:setup.vidModel,resolution:setup.vidRes,duration:s.dur,firstFrame:refs[0]})};
  }
  const result=await api(kind,body);
- replaceAsset(k,{src:result.src,by:'api',at:Date.now(),secs:result.secs});
+ replaceAsset(k,{src:result.src,by:'api',at:Date.now(),secs:result.secs,...(kind==='video'?{resolution:body.resolution}:{})});
 }

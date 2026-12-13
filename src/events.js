@@ -132,6 +132,11 @@ document.addEventListener('click',async evt=>{
   case 'enlarge':case 'zoom':modal(k?k:'Sample still '+pad(activeShot+1),`<img class="full-img" src="${e(k?source(k):activeShot?ART[frameKey(activeShot+1)]:ART.cover)}" alt="Selected still">`,'wide');break;
   case 'clear':case 'load-sample':
    P.idea.text=op==='clear'?'':Draft.idea;P.name=op==='clear'?'Untitled film':'The Last Chai';change();render();qs('[data-key="idea.text"]').focus();break;
+  case 'resolution':
+   if(P.ok.video||k===P.setup.vidRes||!Number.isFinite(videoSpec().perSecond[k]))break;
+   P.setup.vidRes=k;change();render();
+   qs('[data-do="resolution:'+k+'"]')?.focus({preventScroll:true});
+   break;
   case 'platform':P.idea.platform=platforms[+k];change();render();break;
   case 'script':case 'rewrite':case 'rewrite-ref':await draft(op);break;
   case 'approve':approve(k);break;

@@ -2,7 +2,7 @@ function assetCard(k,stage,i){
  const a=P.assets[k],src=source(k),locked=P.ok[stage],ok=!!P.good[k],video=stage==='video',ready=available(k),shot=oneShot(k);
  const references=referenceKeys(k),title=byId(k)?.name||((video?'Clip ':'Shot ')+pad(shot.n));
  const thumbnail=src||video&&source(frameKey(shot.n));
- const label=a?.stub?(video?'Still rehearsal · no MP4':'Drawn layout · no AI'):a?.example?'Sample AI still':a?.by==='upload'?'Uploaded':a?.by==='api'?'API result':video?'First frame':'';
+ const label=a?.stub?(video?'Still rehearsal · no MP4':'Drawn layout · no AI'):a?.example?'Sample AI still':a?.by==='upload'?'Uploaded':a?.by==='api'?'API result'+(video&&a.resolution?' · '+resolutionName(a.resolution):''):video?'First frame':'';
  const isSampleAsset=samplePossible(k);
  return `<article id="asset-${k}" class="card asset-card ${ok?'approved':''}"><div class="line"><div class="row wraprow"><h3>${e(title)}</h3>
   <code>${e(k)}.${e(a?.ext||(video?'mp4':'png'))}</code>${shot?tag(shot.dur+'s'):''}</div>${ok?tag('Approved','green'):tag(ready?'In review':'Waiting')}</div>
@@ -14,7 +14,7 @@ function assetCard(k,stage,i){
    ${area('prompts.'+k,video?'Clip prompt':stage==='frames'?'First-frame prompt':stage==='chars'?'Character prompt':'Location prompt',promptFor(k),video||references.length?6:5,'Write a prompt',locked)}
    <div class="buttons">${button('copy:'+k,icon('copy',15)+'Copy prompt','outline sm')}${!locked?button('reset:'+k,'Reset','quiet'):''}${src&&!a?.stub?`<a class="quiet" download="${e(k)}.${e(a?.ext||(video?'mp4':'png'))}" href="${e(src)}">${icon('download',15)} Save file</a>`:''}</div>
    ${!locked?`<div class="buttons">${button('upload:'+k,icon('export',16)+(video?'Upload clip from Flow':'Upload image'),'dark sm')}
-   ${isLive()?paid('generate:'+k,'Generate here',costFor(k),'spark',false,'outline sm'):isSampleAsset?button('example:'+k,'Use sample still','outline sm'):button('stub:'+k,video?'Rehearse with still':'Draw layout','outline sm')}</div>`:''}
+   ${isLive()?paid('generate:'+k,video?'Generate '+resolutionName(P.setup.vidRes):'Generate here',costFor(k),'spark',false,'outline sm'):isSampleAsset?button('example:'+k,'Use sample still','outline sm'):button('stub:'+k,video?'Rehearse with still':'Draw layout','outline sm')}</div>`:''}
    ${err(k)}${a?.secs&&video&&Math.abs(a.secs-shot.dur)>.2?`<p class="notice">The file is ${a.secs.toFixed(1)}s. The preview follows the planned ${shot.dur}s. Joining keeps the original length.</p>`:''}
    </div></div>
    ${locked?'':`<div class="line footrow"><span>${ready?ok?'Accepted for this stage':'Review the result before approving.':video?'Choose a clip, or rehearse the timing.':'Choose an image to review.'}</span>
@@ -36,8 +36,10 @@ function mediaView(stage){
  })[stage];
  const keys=namesFor(stage),count=keys.filter(k=>P.good[k]).length,video=stage==='video',stubs=keys.filter(k=>P.assets[k]?.stub).length;
  const ready=keys.every(k=>source(k));
- return `<div class="layout"><div class="stack"><div class="card stack"><div class="line"><h2>${title}</h2>${tag(video?P.setup.vidRes+' · Omni Flash':P.setup.imgSize+' · '+imageSpec().name)}</div>
+ return `<div class="layout"><div class="stack"><div class="card stack"><div class="line"><h2>${title}</h2>${tag(video?videoSpec().name:P.setup.imgSize+' · '+imageSpec().name)}</div>
    <p>${reason}</p>${!keys.length?'<p>No images required in this stage. Continue to the next step.</p>':''}
+   ${video?videoResolution():''}
+   ${video&&!P.ok.video?'<small>Applies to new clips. Existing files keep their resolution. Use matching sizes when joining clips.</small>':''}
    ${!isLive()&&video?'<p class="hint">Still rehearsals demonstrate the edit. Upload real clips to join a finished file.</p>':''}
   </div>
   ${keys.map((k,i)=>assetCard(k,stage,i)).join('')}
